@@ -12,6 +12,8 @@ export default function CameraTest() {
   const streamRef = useRef(null);
   const [recording, setRecording] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
+  const [audioDevices, setAudioDevices] = useState([]);
+  const [selectedAudio, setSelectedAudio] = useState("");
 
   useEffect(() => {
     navigator.mediaDevices
@@ -22,16 +24,14 @@ export default function CameraTest() {
         return navigator.mediaDevices.enumerateDevices();
       })
       .then((devices) => {
-        const videoDevices = devices.filter(
-          (device) => device.kind === "videoinput",
-        );
-
-        console.log("Devices:", videoDevices);
+        const videoDevices = devices.filter((d) => d.kind === "videoinput");
+        const audioDevices = devices.filter((d) => d.kind === "audioinput");
 
         setDevices(videoDevices);
-        if (videoDevices.length > 0) {
-          setSelectedDevice(videoDevices[0].deviceId);
-        }
+        setAudioDevices(audioDevices);
+
+        if (videoDevices[0]) setSelectedDevice(videoDevices[0].deviceId);
+        if (audioDevices[0]) setSelectedAudio(audioDevices[0].deviceId);
       })
       .catch((err) => {
         console.error("Permission error:", err);
@@ -51,7 +51,7 @@ export default function CameraTest() {
       try {
         const newStream = await navigator.mediaDevices.getUserMedia({
           video: { deviceId: { exact: selectedDevice } },
-          audio: true,
+          audio: selectedAudio ? { deviceId: { exact: selectedAudio } } : true,
         });
 
         streamRef.current = newStream;
@@ -75,7 +75,7 @@ export default function CameraTest() {
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [selectedDevice]);
+  }, [selectedDevice, selectedAudio]);
 
   const startRecording = () => {
     if (!streamRef) return;
@@ -142,6 +142,18 @@ export default function CameraTest() {
             {devices.map((device) => (
               <option key={device.deviceId} value={device.deviceId}>
                 {device.label || "Camera"}
+              </option>
+            ))}
+          </select>
+          <label style={styles.label}>Select microphone</label>
+          <select
+            style={styles.select}
+            value={selectedAudio}
+            onChange={(e) => setSelectedAudio(e.target.value)}
+          >
+            {audioDevices.map((device) => (
+              <option key={device.deviceId} value={device.deviceId}>
+                {device.label || "Microphone"}
               </option>
             ))}
           </select>
