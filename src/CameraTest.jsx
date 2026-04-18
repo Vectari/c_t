@@ -38,19 +38,6 @@ export default function CameraTest() {
       });
   }, []);
 
-  // Pobranie listy urządzeń
-  useEffect(() => {
-    navigator.mediaDevices.enumerateDevices().then((devices) => {
-      const videoDevices = devices.filter(
-        (device) => device.kind === "videoinput",
-      );
-      setDevices(videoDevices);
-      if (videoDevices.length > 0) {
-        setSelectedDevice(videoDevices[0].deviceId);
-      }
-    });
-  }, []);
-
   // Uruchomienie streamu
   useEffect(() => {
     if (!selectedDevice) return;
@@ -137,47 +124,138 @@ export default function CameraTest() {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Test kamerki 🎥</h2>
+    <div style={styles.page}>
+      <div style={styles.container}>
+        <h2 style={styles.title}>Camera Test</h2>
 
-      <div>
-        <label>Wybierz kamerę: </label>
-        <select
-          value={selectedDevice}
-          onChange={(e) => setSelectedDevice(e.target.value)}
-        >
-          {devices.map((device) => (
-            <option key={device.deviceId} value={device.deviceId}>
-              {device.label || "Kamera"}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div style={styles.card}>
+          <label style={styles.label}>Select camera</label>
+          <select
+            style={styles.select}
+            value={selectedDevice}
+            onChange={(e) => setSelectedDevice(e.target.value)}
+          >
+            {devices.map((device) => (
+              <option key={device.deviceId} value={device.deviceId}>
+                {device.label || "Camera"}
+              </option>
+            ))}
+          </select>
 
-      <div style={{ marginTop: "20px" }}>
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          playsInline
-          style={{ width: "400px", border: "1px solid black" }}
-        />
-      </div>
+          <div style={styles.videoWrapper}>
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              style={styles.video}
+            />
+          </div>
 
-      <div style={{ marginTop: "20px" }}>
-        {!recording ? (
-          <button onClick={startRecording}>Start nagrywania</button>
-        ) : (
-          <button onClick={stopRecording}>Stop</button>
+          <div style={styles.controls}>
+            {!recording ? (
+              <button style={styles.buttonPrimary} onClick={startRecording}>
+                Start recording
+              </button>
+            ) : (
+              <button style={styles.buttonDanger} onClick={stopRecording}>
+                Stop
+              </button>
+            )}
+          </div>
+        </div>
+
+        {videoUrl && (
+          <div style={styles.card}>
+            <h3 style={styles.subtitle}>Recorded video</h3>
+
+            <div style={styles.videoWrapper}>
+              <video controls src={videoUrl} style={styles.video} />
+            </div>
+          </div>
         )}
       </div>
-
-      {videoUrl && (
-        <div style={{ marginTop: "20px" }}>
-          <h3>Nagrany film:</h3>
-          <video controls src={videoUrl} style={{ width: "400px" }} />
-        </div>
-      )}
     </div>
   );
 }
+
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background: "#27292e",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    fontFamily: "system-ui, sans-serif",
+    color: "#e5e7eb",
+  },
+  container: {
+    width: "100%",
+    maxWidth: "800px",
+    padding: "0 20px",
+  },
+  title: {
+    fontSize: "26px",
+    marginBottom: "20px",
+    textAlign: "center",
+  },
+  subtitle: {
+    marginBottom: "15px",
+    textAlign: "center",
+  },
+  card: {
+    background: "#2d333b",
+    borderRadius: "16px",
+    padding: "20px",
+    marginBottom: "20px",
+    boxShadow: "0 8px 25px rgba(0,0,0,0.4)",
+  },
+  label: {
+    display: "block",
+    marginBottom: "8px",
+    fontSize: "14px",
+    color: "#94a3b8",
+  },
+  select: {
+    width: "100%",
+    padding: "10px",
+    borderRadius: "10px",
+    border: "1px solid #334155",
+    background: "#20273a",
+    color: "#e5e7eb",
+    marginBottom: "20px",
+  },
+  videoWrapper: {
+    display: "flex",
+    justifyContent: "center",
+    marginBottom: "20px",
+  },
+  video: {
+    width: "100%",
+    maxWidth: "480px",
+    borderRadius: "12px",
+    background: "black",
+  },
+  controls: {
+    display: "flex",
+    justifyContent: "center",
+  },
+  buttonPrimary: {
+    padding: "12px 20px",
+    borderRadius: "12px",
+    border: "none",
+    background: "#22c55e",
+    color: "#022c22",
+    fontWeight: "600",
+    cursor: "pointer",
+  },
+  buttonDanger: {
+    padding: "12px 20px",
+    borderRadius: "12px",
+    border: "none",
+    background: "#ef4444",
+    color: "white",
+    fontWeight: "600",
+    cursor: "pointer",
+  },
+};
