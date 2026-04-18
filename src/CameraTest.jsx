@@ -14,6 +14,8 @@ export default function CameraTest() {
   const [videoUrl, setVideoUrl] = useState("");
   const [audioDevices, setAudioDevices] = useState([]);
   const [selectedAudio, setSelectedAudio] = useState("");
+  const [time, setTime] = useState(0);
+  const timerRef = useRef(null);
 
   useEffect(() => {
     navigator.mediaDevices
@@ -78,6 +80,12 @@ export default function CameraTest() {
   }, [selectedDevice, selectedAudio]);
 
   const startRecording = () => {
+    setTime(0);
+
+    timerRef.current = setInterval(() => {
+      setTime((prev) => prev + 1);
+    }, 1000);
+
     if (!streamRef) return;
 
     chunksRef.current = [];
@@ -121,6 +129,14 @@ export default function CameraTest() {
       mediaRecorderRef.current.stop();
       setRecording(false);
     }
+
+    clearInterval(timerRef.current);
+  };
+
+  const formatTime = (s) => {
+    const min = String(Math.floor(s / 60)).padStart(2, "0");
+    const sec = String(s % 60).padStart(2, "0");
+    return `${min}:${sec}`;
   };
 
   const closeRecorded = () => {
@@ -167,6 +183,13 @@ export default function CameraTest() {
               style={styles.video}
             />
           </div>
+
+          {recording && (
+            <div style={styles.recordingInfo}>
+              <span style={styles.dot} />
+              <span>{formatTime(time)}</span>
+            </div>
+          )}
 
           <div style={styles.controls}>
             {!recording ? (
@@ -295,5 +318,19 @@ const styles = {
     color: "white",
     fontWeight: "600",
     cursor: "pointer",
+  },
+  recordingInfo: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    marginBottom: "10px",
+  },
+  dot: {
+    width: "10px",
+    height: "10px",
+    borderRadius: "50%",
+    background: "#ef4444",
+    animation: "blink 1s infinite",
   },
 };
