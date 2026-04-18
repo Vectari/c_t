@@ -123,6 +123,10 @@ export default function CameraTest() {
     }
   };
 
+  const closeRecorded = () => {
+    setVideoUrl(false);
+  };
+
   return (
     <div style={styles.page}>
       <div style={styles.container}>
@@ -163,10 +167,21 @@ export default function CameraTest() {
               </button>
             )}
           </div>
+          <div>
+            <p>
+              Lorem ipsum, dolor sit amet consectetur adipisicing elit. Tempora
+              maiores fugiat atque repudiandae voluptatum dicta nulla. Libero
+              deserunt, corporis exercitationem explicabo distinctio quae!
+              Aspernatur quis sed fuga itaque omnis ex.
+            </p>
+          </div>
         </div>
 
         {videoUrl && (
           <div style={styles.card}>
+            <button style={styles.buttonClose} onClick={closeRecorded}>
+              X
+            </button>
             <h3 style={styles.subtitle}>Recorded video</h3>
 
             <div style={styles.videoWrapper}>
@@ -250,6 +265,17 @@ const styles = {
     cursor: "pointer",
   },
   buttonDanger: {
+    padding: "12px 20px",
+    borderRadius: "12px",
+    border: "none",
+    background: "#ef4444",
+    color: "white",
+    fontWeight: "600",
+    cursor: "pointer",
+  },
+  buttonClose: {
+    display: "block",
+    marginLeft: "auto",
     padding: "12px 20px",
     borderRadius: "12px",
     border: "none",
